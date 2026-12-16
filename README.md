@@ -19,8 +19,7 @@ option files (my.cnf) · bind-address · TLS · auth · LOCAL INFILE · logging 
 
 ---
 
-> ⚠️ **AUTHORISED SECURITY TESTING USE ONLY.** Audit only databases you own or are
-> explicitly permitted to assess.
+> ⚠️ **AUTHORISED USE ONLY** — Audit only databases you own or are explicitly permitted to assess. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -63,6 +62,12 @@ benchmark, catches the host-level footguns (`.mylogin.cnf`, a password in
 - **Hardened template** (`--template`), rule catalogue (`--list-rules` / `--explain`)
 - **Self-test** (`--demo`) with an insecure sample configuration
 - Interactive menu-driven TUI and a full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
 
 ## 📥 Install
 
