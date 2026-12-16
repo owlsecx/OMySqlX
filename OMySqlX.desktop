@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OMySqlX
+GenericName=Offline MySQL / MariaDB Config Auditor
+Comment=Offline MySQL/MariaDB configuration auditor — option files (my.cnf), bind-address, TLS, auth, LOCAL INFILE, logging, replication; CIS Benchmark / CWE / ATT&CK, A–F grade & SARIF
+Exec=x-terminal-emulator -e bash -c "OMySqlX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OScan;
+Keywords=OMySqlX;owlsec;mysql;mariadb;my.cnf;database;cis;audit;tls;
+StartupNotify=true

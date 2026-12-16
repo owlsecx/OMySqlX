@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OMySqlX runtime config / output (written under ~/OMySqlX)
+/OMySqlX/
+
+# compiled binary
+OMySqlX
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

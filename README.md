@@ -1,91 +1,104 @@
-# 🦉 OMySqlX
+<h1 align="center">🦉 OMySqlX</h1>
+
+<p align="center"><b>Offline MySQL / MariaDB Configuration Auditor</b><br/>
+option files (my.cnf) · bind-address · TLS · auth · LOCAL INFILE · logging · replication · CIS Benchmark</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OScan-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OMySqlX** — MySQL / MariaDB Configuration Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OMySqlX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED SECURITY TESTING USE ONLY.** Audit only databases you own or are
+> explicitly permitted to assess.
 
 ## 📌 Overview
 
-OMySqlX is an offline MySQL / MariaDB configuration auditor. It faithfully parses my.cnf / my.ini option files (includes, group scoping, dash/underscore equivalence) to review bind address, TLS, auth plugins, local_infile, secure_file_priv, logging, replication/Galera, and file permissions. Findings map to CIS MySQL/MariaDB, CWE, and MITRE ATT&CK.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OMySqlX audits MySQL / MariaDB server configuration from disk, strictly
+read-only. An option-file parser that mirrors `my_load_defaults` / mysys
+semantics — `!include` / `!includedir`, option groups, `[mysqld]` vs
+`[mariadb]`, escaping — resolves the effective configuration, which is then
+checked for network exposure (`bind-address`, `skip-networking`), TLS,
+authentication (plugins, `skip-grant-tables`, `LOCAL INFILE`,
+`secure-file-priv`), dangerous features, logging & forensics, replication /
+Galera, file permissions, hardening and hygiene, plus host-level files
+(`~/.my.cnf`, `.mylogin.cnf`, shell history). Each finding maps to the CIS
+Benchmark, a CWE and a MITRE ATT&CK technique, is scored into an A–F grade, and
+can be exported as TXT / Markdown / JSON / CSV / SARIF.
+
+## 💭 Why I built this
+
+MySQL's configuration is deceptively layered — multiple option files, includes,
+and group overrides decide the real settings, and a single `skip-grant-tables`
+or an empty `secure-file-priv` is game over. I wanted a tool that resolves the
+effective config exactly the way the server does, checks it against the CIS
+benchmark, catches the host-level footguns (`.mylogin.cnf`, a password in
+`~/.my.cnf`), and produces a gradeable report — all offline, no DB connection.
 
 ## ✨ Features
 
-- Faithful my.cnf/my.ini parser with !include chains, group scoping, loose-/skip- prefixes, and last-wins semantics
-- Network exposure: bind-address, skip-networking, mysqlx/admin interfaces, skip-name-resolve
-- TLS and authentication: require_secure_transport, certs, tls_version, native password defaults, skip-grant-tables, password validators
-- Dangerous features: local_infile, symbolic-links, secure_file_priv, suspicious UDFs, plugin_dir
-- Logging/forensics and replication/Galera (SSL channels, plaintext master-password / wsrep_sst_auth)
-- Permission audit for option files, ~/.my.cnf, datadir, TLS keys; multi-format export and CI gates
+- **Option-file parser** — `my_load_defaults` / mysys semantics (`!include`,
+  `!includedir`, groups, flavors), builds the derived effective state
+- **Network** — `bind-address`, `skip-networking`, port exposure
+- **TLS**, **authentication** — auth plugins, `skip-grant-tables`,
+  `local-infile`, `secure-file-priv`
+- **Dangerous features**, **logging & forensics**
+- **Replication / Galera**, **file permissions**, **hardening**, **hygiene**
+- **Host-level** checks — `~/.my.cnf`, `.mylogin.cnf`, shell history
+- **Framework mapping** — CIS Benchmark + CWE + MITRE ATT&CK, A–F grade
+- `--root`-aware discovery, `--flavor` (mysql / mariadb)
+- **Exports** — TXT / Markdown / JSON / CSV / SARIF, `--fail-on` CI gate
+- **Hardened template** (`--template`), rule catalogue (`--list-rules` / `--explain`)
+- **Self-test** (`--demo`) with an insecure sample configuration
+- Interactive menu-driven TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OMySqlX.git
+cd OMySqlX
+pip install .          # installs the `OMySqlX` command
+# or: python3 -m omysqlx
+```
 
 ## 🚀 Usage
 
 ```bash
-./OMySqlX -c /etc/mysql/my.cnf --scan
-./OMySqlX --root ./fs --flavor mariadb --sarif -o mysql.sarif --fail-on high
-./OMySqlX --demo --list-rules
-./OMySqlX --help
+OMySqlX                                          # interactive menu
+OMySqlX --demo                                   # insecure sample config
+OMySqlX --conf /etc/mysql/my.cnf                 # audit an option file
+OMySqlX --root ./rootfs --scan                   # audit an extracted tree
+OMySqlX --conf my.cnf --flavor mariadb --format sarif -o out.sarif --fail-on high
+OMySqlX --template | --explain MYX-001 | --list-rules | --version
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`omysqlx/`): `identity_constants`, `colour_design_system`,
+`banner`, `ui_primitives`, `config`, `finding_model`, `rule_catalogue`,
+`knowledge_base`, `path_helpers`, `option_model` (parser + derived state), the
+check modules (`checks_network_tls`, `checks_auth`, `checks_dangerous`,
+`checks_logging_repl`, `checks_perms_hardening`, `host_level_checks`),
+`discovery`, `scoring`, `rendering`, `exports`, `save_clipboard`,
+`demo_selftest`, `interactive_modules`, `main_menu`, `cli_non_interactive_mode`
+and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OMySqlX --help   # watch every network call
-firejail --net=none ./OMySqlX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).
